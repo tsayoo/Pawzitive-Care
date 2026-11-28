@@ -16,7 +16,7 @@ function GuestList() {
 
   function tekanTombol(e) {
     if (e.key === "Enter") tambah();
-  } //Biar kalo klik enter, langsung bikin input kosong baru
+  } //Biar kalo klik enter, data masuk ke list, dan setGuset yang bikin input kosong
 
   return (
     <div className="max-w-md mx-auto my-6 p-5 bg-white rounded-xl shadow">
