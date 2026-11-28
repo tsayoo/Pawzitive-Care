@@ -1,12 +1,15 @@
 import { useState } from "react";
+import useLocalStorage from "../hooks/useLocalStorage";
+import { inputClass } from "../styles";
 
+// Daftar anggota Pawzy baru: tambah & hapus nama anabul.
 function GuestList() {
   const [guest, setGuest] = useState("");
-  const [list, setlist] = useState([]);
+  const [list, setlist] = useLocalStorage("pawzy-anggota-baru", []); // tersimpan walau pindah halaman
 
   function tambah() {
     if (guest.trim() === "") return;
-    setlist([...list, guest]);
+    setlist([...list, guest.trim()]);
     setGuest("");
   }
 
@@ -16,11 +19,12 @@ function GuestList() {
 
   function tekanTombol(e) {
     if (e.key === "Enter") tambah();
-  } //Biar kalo klik enter, data masuk ke list, dan setGuset yang bikin input kosong
+  } //Biar kalo klik enter, langsung bikin input kosong baru
 
   return (
-    <div className="max-w-md mx-auto my-6 p-5 bg-white rounded-xl shadow">
-      <h2 className="text-xl font-bold mb-3">Data Anggota Pawzy Baru</h2>
+    <div className="w-full rounded-xl border-2 border-plum bg-white p-5 shadow">
+      <h2 className="mb-1 text-xl font-bold">Daftar Anggota Pawzy Baru</h2>
+      <p className="mb-3 text-sm text-plum">Jumlah: {list.length}</p>
 
       <div className="flex gap-2">
         <input
@@ -28,26 +32,33 @@ function GuestList() {
           onChange={(e) => setGuest(e.target.value)}
           onKeyDown={tekanTombol}
           placeholder="Tulis nama anabul kesayanganmu!"
-          className="flex-1 border rounded-lg px-3 py-2"
+          aria-label="Nama anabul"
+          className={`flex-1 ${inputClass}`}
         />
         <button
           onClick={tambah}
-          className="bg-blue-500 hover:bg-blue-600 text-white px-4 rounded-lg"
+          className="cursor-pointer rounded-lg bg-navy px-4 font-semibold text-white hover:bg-plum"
         >
           Daftarkan
         </button>
       </div>
 
+      {list.length === 0 && (
+        <p className="mt-4 text-sm text-plum">
+          Belum ada anggota baru. Jadi yang pertama!
+        </p>
+      )}
+
       <ul className="mt-4 space-y-2">
         {list.map((item, index) => (
           <li
             key={index}
-            className="flex justify-between items-center bg-gray-100 rounded-lg px-3 py-2"
+            className="flex items-center justify-between rounded-lg bg-mint px-3 py-2"
           >
-            <span>{item}</span>
+            <span>🐾 {item}</span>
             <button
               onClick={() => hapus(index)}
-              className="text-red-500 hover:text-red-700 font-bold"
+              className="cursor-pointer font-bold text-red-600 hover:text-red-800"
             >
               Hapus
             </button>
