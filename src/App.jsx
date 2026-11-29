@@ -3,8 +3,11 @@ import TopCard from "./components/TopCard";
 import AddToCart from "./components/AddToCart";
 import GuestList from "./components/GuestList";
 import FetchData from "./components/FetchData";
+import PageHeader from "./components/PageHeader";
+import ServiceCard from "./components/ServiceCard";
 import useLocalStorage from "./hooks/useLocalStorage";
 import { produk, rupiah } from "./data/produk";
+import { layanan } from "./data/layanan";
 
 function App() {
   const [keranjang, setKeranjang] = useLocalStorage("pawzy-keranjang", []);
@@ -32,6 +35,21 @@ function App() {
   return (
     <div>
       <TopCard></TopCard>
+      <PageHeader
+        judul="Percobaan Judul"
+        sub="Ini subjudul. Coba hapus bagian sub= untuk lihat bedanya."
+      ></PageHeader>
+      <section className="mx-auto grid max-w-5xl gap-6 px-6 py-8 md:grid-cols-3">
+        {layanan.map((item) => (
+          <ServiceCard key={item.id} item={item} />
+        ))}
+      </section>
+
+      <section className="mx-auto grid max-w-5xl gap-6 px-6 py-8 md:grid-cols-3">
+        {layanan.map((item) => (
+          <ServiceCard key={item.id} item={item} lengkap />
+        ))}
+      </section>
 
       <section className="mx-auto max-w-5xl px-6 py-8">
         <h2 className="mb-1 text-xl font-bold">Produk</h2>
