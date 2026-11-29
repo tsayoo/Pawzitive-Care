@@ -1,16 +1,30 @@
+import { useState, useEffect } from "react";
+import useLocalStorage from "./hooks/useLocalStorage";
+
 import BottomCard from "./components/BottomCard";
 import TopCard from "./components/TopCard";
 import AddToCart from "./components/AddToCart";
 import GuestList from "./components/GuestList";
 import FetchData from "./components/FetchData";
-import PageHeader from "./components/PageHeader";
-import ServiceCard from "./components/ServiceCard";
-import useLocalStorage from "./hooks/useLocalStorage";
-import { produk, rupiah } from "./data/produk";
-import { layanan } from "./data/layanan";
 
+import { produk, rupiah } from "./data/produk";
+
+function bacaRoute() {
+  return window.location.hash.replace(/^#\/?/, "") || "beranda";
+}
 function App() {
+  const [route, setRoute] = useState(bacaRoute);
   const [keranjang, setKeranjang] = useLocalStorage("pawzy-keranjang", []);
+
+  // ganti halaman kalau bagian # di URL berubah
+  useEffect(() => {
+    function saatBerubah() {
+      setRoute(bacaRoute());
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", saatBerubah);
+    return () => window.removeEventListener("hashchange", saatBerubah);
+  }, []);
 
   function tambahKeKeranjang(produkDipilih, qty) {
     const sudahAda = keranjang.find((item) => item.id === produkDipilih.id);
@@ -32,25 +46,8 @@ function App() {
     0,
   );
 
-  return (
-    <div>
-      <TopCard></TopCard>
-      <PageHeader
-        judul="Percobaan Judul"
-        sub="Ini subjudul. Coba hapus bagian sub= untuk lihat bedanya."
-      ></PageHeader>
-      <section className="mx-auto grid max-w-5xl gap-6 px-6 py-8 md:grid-cols-3">
-        {layanan.map((item) => (
-          <ServiceCard key={item.id} item={item} />
-        ))}
-      </section>
-
-      <section className="mx-auto grid max-w-5xl gap-6 px-6 py-8 md:grid-cols-3">
-        {layanan.map((item) => (
-          <ServiceCard key={item.id} item={item} lengkap />
-        ))}
-      </section>
-
+  const halaman = (
+    <>
       <section className="mx-auto max-w-5xl px-6 py-8">
         <h2 className="mb-1 text-xl font-bold">Produk</h2>
         <p className="mb-4 text-sm text-plum">
@@ -70,10 +67,30 @@ function App() {
           ))}
         </div>
       </section>
-
       <GuestList></GuestList>
       <FetchData></FetchData>
-      <BottomCard></BottomCard>
+    </>
+  );
+
+  // halaman tak dikenal dianggap beranda untuk menu aktif
+  const routeAktif = [
+    "tentang",
+    "layanan",
+    "galeri",
+    "produk",
+    "pesan",
+    "review",
+    "komunitas",
+    "kontak",
+  ].includes(route)
+    ? route
+    : "beranda";
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <TopCard route={routeAktif} jumlahKeranjang={jumlahKeranjang} />
+      <main className="flex-1">{halaman}</main>
+      <BottomCard />
     </div>
   );
 }
